@@ -139,35 +139,6 @@ button.small.push::after {
   transform: translateY(-50%);
 }
 
-/* Count carousel dots: 24px buttons with the same 9px dot and spacing. */
-.CounterVerses .cvPager {
-  gap: 0;
-}
-.CounterVerses .cvPager button,
-.CounterVerses .cvPager button.on {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  min-height: 24px;
-  margin: 0 -2.5px;
-  padding: 0;
-  background: transparent;
-  border-radius: 50%;
-}
-.CounterVerses .cvPager button::before {
-  content: '';
-  position: absolute;
-  left: 7.5px;
-  top: 7.5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #d7d7d7;
-}
-.CounterVerses .cvPager button.on::before {
-  background: var(--brand);
-}
-
 /* About: "force a reload now" is a button that looks like the old link. */
 .About button.reload {
   display: inline;
