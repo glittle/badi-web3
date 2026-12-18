@@ -155,24 +155,39 @@ article.CounterVerses {
   margin: 0 3px 0 0;
   vertical-align: -2px;
 }
+/* 24px tap targets with a centred 9px dot. These live here, not in a11y.css,
+   because this page is lazy-loaded and its CSS arrives after the main bundle. */
 .CounterVerses .cvPager {
   flex: 0 1 auto;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   padding: 0 8px;
 }
-.CounterVerses .cvPager button {
-  width: 9px;
-  height: 9px;
-  min-height: 9px;
+.CounterVerses .cvPager button,
+.CounterVerses .cvPager button.on {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0 -2.5px;
   padding: 0;
+  background: transparent;
   border-radius: 50%;
-  background: #d7d7d7;
   box-shadow: none;
 }
-.CounterVerses .cvPager button.on {
+.CounterVerses .cvPager button::before {
+  content: '';
+  position: absolute;
+  left: 7.5px;
+  top: 7.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d7d7d7;
+}
+.CounterVerses .cvPager button.on::before {
   background: var(--brand);
 }
 .CounterVerses .cvDock.tap95card {
