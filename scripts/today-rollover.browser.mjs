@@ -29,6 +29,12 @@ page.on('console', (msg) => {
   errors.push(text)
 })
 
+// The app records pulse and resume timestamps from Date.now() on load.
+// Install a progressing clock before that, seeded before the fixtures, so a
+// later fixed-time jump cannot move those timestamps into the future and
+// make the 250ms pulse throttle or the one-minute resume throttle drop updates.
+await page.clock.install({ time: new Date('2026-12-17T12:00:00') })
+
 await page.goto(base + '/#/', { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('.Home .Grid19')
 await page.waitForSelector('.topDate')
@@ -169,7 +175,6 @@ assert.match(listingBefore, /\b7\b/, 'Dates page opened on the wrong day: ' + li
 
 // doPulse(date) clears the year-table caches. Advance the clock and pulse
 // with no test date so the already-built Dates table has to refresh in place.
-await page.clock.install()
 await page.clock.setFixedTime(new Date('2026-12-21T12:00:00'))
 await page.evaluate(() => {
   window.doPulse()
@@ -188,7 +193,8 @@ assert.doesNotMatch(listingToday, /\b7\b/, 'Dates page Today line stayed on the 
 
 await page.goto(base + '/#/verse', { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('article.Verse')
-await page.clock.setFixedTime(new Date('2026-12-21T12:00:00'))
+// Same frozen instant would make doPulse() look like a rapid repeat and skip.
+await page.clock.setFixedTime(new Date('2026-12-21T12:00:01'))
 await page.evaluate(() => {
   window.doPulse()
 })
