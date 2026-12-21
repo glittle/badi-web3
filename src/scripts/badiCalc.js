@@ -25,6 +25,85 @@ function reset () {
 
 loadDatePresets();
 
+function clockNow () {
+    // doPulse(date) stores the test clock on window.testTime so the Dates
+    // "Today" row follows the same instant as the rest of the calendar.
+    if (typeof window !== 'undefined' && window.testTime) {
+        return new Date(window.testTime);
+    }
+    return new Date();
+}
+
+function badiDayStamp (when) {
+    var bNow = getBDate(when || clockNow());
+    return bNow.y + '.' + bNow.m + '.' + bNow.d;
+}
+
+function sortDateInfos (infos) {
+    infos.sort(function (a, b) {
+        if (!b.BMonthDay) {
+            return -1;
+        }
+        if (!a.BMonthDay) {
+            return 1;
+        }
+
+        if (a.Sort < b.Sort) {
+            return -1;
+        }
+        if (a.Sort > b.Sort) {
+            return 1;
+        }
+
+        // same date
+        if (a.Type === 'M') {
+            // month first
+            return -1;
+        }
+        if (b.Type === 'M') {
+            // month first
+            return 1;
+        }
+        if (a.Type === 'Ayyam') {
+            return -1;
+        }
+        if (b.Type === 'Ayyam') {
+            return 1;
+        }
+        return 0;
+    });
+}
+
+// The year table is cached, but the Today marker has to move when the Badíʿ
+// day rolls over. Otherwise Dates keeps showing the day from the first load.
+function syncTodayMarker (infos, bYear) {
+    var today = clockNow();
+    var bNow = getBDate(today);
+    var marker = null;
+    for (var i = infos.length - 1; i >= 0; i--) {
+        if (infos[i].Type === 'Today') {
+            marker = infos[i];
+            infos.splice(i, 1);
+        }
+    }
+    if (bNow.y !== bYear) {
+        return;
+    }
+    if (!marker) {
+        marker = {
+            Type: 'Today',
+            NameEn: 'Today'
+        };
+    }
+    marker.BMonthDay = bNow;
+    marker.BDateCode = bNow.m + '.' + bNow.d;
+    marker.Time = ('0' + today.getHours()).slice(-2) + ('0' + today.getMinutes()).slice(-2);
+    marker.gYear = 1843 + (+bYear);
+    marker.GDate = getGDateYBDate(bYear, marker.BMonthDay);
+    marker.Sort = (marker.BMonthDay.m === 0 ? 1850 : marker.BMonthDay.m * 100) + marker.BMonthDay.d;
+    infos.push(marker);
+}
+
 function prepareDateInfos (bYear) {
     _dateInfos = dateInfosRaw();
     _dateInfosForYear = bYear;
@@ -32,6 +111,8 @@ function prepareDateInfos (bYear) {
     var cached = _cachedDateInfos[bYear];
     if (cached) {
         _dateInfos = cached;
+        syncTodayMarker(_dateInfos, bYear);
+        sortDateInfos(_dateInfos);
         // console.log('reused for ' + bYear)
         return _dateInfos;
     }
@@ -47,16 +128,7 @@ function prepareDateInfos (bYear) {
     }
 
     // add today
-    var today = new Date();
-    var bNow = getBDate(today);
-    if (bNow.y === bYear) {
-        _dateInfos.push({
-            Type: 'Today',
-            BMonthDay: bNow,
-            NameEn: 'Today',
-            Time: ('0' + today.getHours()).slice(-2) + ('0' + today.getMinutes()).slice(-2)
-        });
-    }
+    syncTodayMarker(_dateInfos, bYear);
 
     for (var i = 0; i < _dateInfos.length; i++) {
         var dateInfo = _dateInfos[i];
@@ -182,45 +254,7 @@ function prepareDateInfos (bYear) {
         dateInfo.Sort = (dateInfo.BMonthDay.m === 0 ? 1850 : dateInfo.BMonthDay.m * 100) + dateInfo.BMonthDay.d;
     }
 
-    _dateInfos.sort(function (a, b) {
-        // try{
-        // if(a.BMonthDay.m == 19){
-        // }
-        // }catch(e){
-        // log(e);
-        // log(a);
-        // }
-        if (!b.BMonthDay) {
-            return -1;
-        }
-        if (!a.BMonthDay) {
-            return 1;
-        }
-
-        if (a.Sort < b.Sort) {
-            return -1;
-        }
-        if (a.Sort > b.Sort) {
-            return 1;
-        }
-
-        // same date
-        if (a.Type === 'M') {
-            // month first
-            return -1;
-        }
-        if (b.Type === 'M') {
-            // month first
-            return 1;
-        }
-        if (a.Type === 'Ayyam') {
-            return -1;
-        }
-        if (b.Type === 'Ayyam') {
-            return 1;
-        }
-        return 0;
-    });
+    sortDateInfos(_dateInfos);
 
     _cachedDateInfos[bYear] = _dateInfos;
     return _dateInfos;
@@ -228,7 +262,8 @@ function prepareDateInfos (bYear) {
 
 
 function buildSpecialDaysTable (year, defaultEventStart) {
-    var cacheKey = year + '_' + defaultEventStart;
+    // Include the current Badíʿ day so the Today row is rebuilt after sunset.
+    var cacheKey = year + '_' + defaultEventStart + '_' + badiDayStamp();
     var cached = _cachedSpecialDays[cacheKey]
     if (cached) {
         // console.log('used cached for', cacheKey);
