@@ -156,30 +156,50 @@ await pulseAt('2026-12-18T12:00:00')
 const beforeNav = await readToday()
 await page.goto(base + '/#/listing', { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('#Listing .dayContent.Today')
-const listingBefore = await page.evaluate(() => {
-  const el = document.querySelector('#Listing .dayContent.Today .Today2')
-  return el ? el.innerText.replace(/\s+/g, ' ').trim() : ''
-})
+
+async function listingTodayLine() {
+  return page.evaluate(() => {
+    const el = document.querySelector('#Listing .dayContent.Today .Today2')
+    return el ? el.innerText.replace(/\s+/g, ' ').trim() : ''
+  })
+}
+
+const listingBefore = await listingTodayLine()
 assert.match(listingBefore, /\b7\b/, 'Dates page opened on the wrong day: ' + listingBefore)
-await pulseAt('2026-12-21T12:00:00')
-const listingToday = await page.evaluate(() => {
-  const el = document.querySelector('#Listing .dayContent.Today .Today2')
-  return el ? el.innerText.replace(/\s+/g, ' ').trim() : ''
+
+// doPulse(date) clears the year-table caches. Advance the clock and pulse
+// with no test date so the already-built Dates table has to refresh in place.
+await page.clock.install()
+await page.clock.setFixedTime(new Date('2026-12-21T12:00:00'))
+await page.evaluate(() => {
+  window.doPulse()
 })
+await page.waitForTimeout(350)
+const listingToday = await listingTodayLine()
 const listingDi = await page.evaluate(() => ({
   day: window._nowDi.bDay,
-  month: window._nowDi.bMonthNamePri
+  month: window._nowDi.bMonthNamePri,
+  testTime: window.testTime || null
 }))
+assert.equal(listingDi.testTime, null, 'cache-preserving pulse left a test clock in place')
 assert.match(listingToday, new RegExp('\\b' + listingDi.day + '\\b'), 'Dates page Today line missed the new day: ' + listingToday)
 assert.match(listingToday, new RegExp(plain(listingDi.month).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'Dates page Today line missed the new month')
 assert.doesNotMatch(listingToday, /\b7\b/, 'Dates page Today line stayed on the previous day')
 
 await page.goto(base + '/#/verse', { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('article.Verse')
-await pulseAt('2026-12-21T12:00:00')
+await page.clock.setFixedTime(new Date('2026-12-21T12:00:00'))
+await page.evaluate(() => {
+  window.doPulse()
+})
+await page.waitForTimeout(350)
 const verseDay = await page.locator('article.Verse .source').innerText()
 assert.match(verseDay, /morning of December 21/, 'Verse page did not show the daytime date')
-await pulseAt('2026-12-22T20:00:00')
+await page.clock.setFixedTime(new Date('2026-12-22T20:00:00'))
+await page.evaluate(() => {
+  window.doPulse()
+})
+await page.waitForTimeout(350)
 const verseEve = await page.locator('article.Verse .source').innerText()
 assert.match(verseEve, /evening of December 22/, 'Verse page stayed on the previous day')
 
@@ -190,23 +210,24 @@ const backHome = await readToday()
 assertTodayInSync(backHome, 'back on Today after visiting other pages')
 assert.notEqual(backHome.di.stamp, beforeNav.di.stamp)
 
-// Resume path: hide the page, advance the Badíʿ date, then show it again.
-// resume.js pulses on visibilitychange once a minute has passed; drive the
-// same pulse the handler uses, then confirm Today is current.
-await pulseAt('2026-12-19T12:00:00')
-await page.evaluate(() => {
-  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
-  document.dispatchEvent(new Event('visibilitychange'))
-})
-await pulseAt('2026-12-21T19:45:00')
-await page.evaluate(() => {
-  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
-  document.dispatchEvent(new Event('visibilitychange'))
-  window.dispatchEvent(new Event('focus'))
-})
-await page.waitForTimeout(350)
-const afterResume = await readToday()
-assertTodayInSync(afterResume, 'after hide/show resume')
+// Sleep/resume: move the clock forward without firing the minute timer, then
+// let focus and the Page Lifecycle resume event refresh Today on their own.
+async function resumeTo(iso, eventName, label) {
+  const before = await readToday()
+  await page.clock.setFixedTime(new Date(iso))
+  await page.evaluate((name) => {
+    if (name === 'focus') window.dispatchEvent(new Event('focus'))
+    else document.dispatchEvent(new Event('resume'))
+  }, eventName)
+  await page.waitForTimeout(350)
+  const after = await readToday()
+  assertTodayInSync(after, label)
+  assert.notEqual(after.di.stamp, before.di.stamp, label + ': date did not change')
+  assert.equal(await page.evaluate(() => window.testTime || null), null, label + ': resume used a test clock')
+}
+
+await resumeTo('2026-12-23T12:00:00', 'focus', 'after focus resume')
+await resumeTo('2026-12-24T19:45:00', 'resume', 'after lifecycle resume')
 
 assert.deepEqual(errors, [], 'console errors: ' + errors.join('\n'))
 await browser.close()
