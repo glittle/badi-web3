@@ -11,10 +11,16 @@ export default {
         showDelayed() {
             var vue = this;
             var dummy = this.$store.state.pulseNum;
+            var info = this.info || {};
+            // Depend on the date fields as well as the pulse. The parent can
+            // pass a new day while this computed would otherwise reuse a
+            // cached pulse number and leave the highlighted cell behind.
+            var infoKey = [info.mode, info.num, info.month, info.ayyamiha, info.elementNum, info.desc, info.mid].join('\0');
             // console.log('grid', dummy);
             setTimeout(function() {
                 var grid = vue.$el;
                 var info = vue.info;
+                if (!grid || !info) return;
                 var numToShow = info.ayyamiha ? info.ayyamiha : 19;
                 for (var c = 1; c <= 19; c++) {
                     var cell = grid.getElementsByClassName('cell' + c)[0];
@@ -59,7 +65,7 @@ export default {
 
             }, 0);
 
-            return dummy;
+            return dummy + '\0' + infoKey;
         }
     },
     mounted: function() {

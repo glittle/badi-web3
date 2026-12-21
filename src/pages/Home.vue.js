@@ -83,9 +83,17 @@ export default {
             return document.getElementById('tapSoundForEnd');
         },
         di() {
+            // pulseNum ticks every minute. Vue 2 re-rendered whenever this
+            // computed ran; Vue 3 skips the update when the returned object is
+            // the same reference. badiCalc.di is mutated in place, so a shallow
+            // copy is what lets Today, the verse heading, and the Day / Month /
+            // Year / Unity strips follow sunset, midnight, and resume.
             var dummy = this.$store.state.pulseNum;
-            // this.$store.commit('newDate', badiCalc.di);
-            return badiCalc.di;
+            var src = badiCalc.di;
+            if (!src) return src;
+            var copy = Object.assign({}, src);
+            copy._pulse = dummy;
+            return copy;
         },
         timeFormat() {
             return storage.get('use24hour', false) ? 'HH:mm' : 'h:mm a';
@@ -333,7 +341,8 @@ export default {
         },
         onPulse: function() {
             var vue = this;
-            vue.di = badiCalc.di;
+            // di is a computed snapshot. Assigning to it is ignored in Vue 3
+            // and used to leave the Day strip on the previous date.
             prepareSunDisplay(vue.di, vue.timeFormat);
             this.drawChart();
         },
