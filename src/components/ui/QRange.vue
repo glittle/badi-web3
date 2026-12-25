@@ -61,19 +61,38 @@ export default {
     },
     onDown(event) {
       if (event.pointerType === 'touch' && !event.isPrimary) return
+      if (event.pointerType === 'mouse' && event.button !== 0) return
+      // A phone otherwise treats the drag as a page pan and cancels the pointer
+      // after the tap that set the value.
+      if (event.pointerType !== 'mouse' && event.cancelable) event.preventDefault()
       this.dragging = true
+      this._pointerId = event.pointerId
       this.$emit('update:modelValue', this.valueFromEvent(event))
+      if (this.$el.setPointerCapture) {
+        try { this.$el.setPointerCapture(event.pointerId) } catch (e) { }
+      }
       window.addEventListener('pointermove', this.onMove)
       window.addEventListener('pointerup', this.onUp)
+      window.addEventListener('pointercancel', this.onUp)
     },
     onMove(event) {
       if (!this.dragging) return
+      if (this._pointerId != null && event.pointerId !== this._pointerId) return
+      if (event.cancelable) event.preventDefault()
       this.$emit('update:modelValue', this.valueFromEvent(event))
     },
-    onUp() {
+    onUp(event) {
+      if (event && this._pointerId != null && event.pointerId != null && event.pointerId !== this._pointerId) return
       this.dragging = false
+      if (this._pointerId != null && this.$el && this.$el.hasPointerCapture) {
+        try {
+          if (this.$el.hasPointerCapture(this._pointerId)) this.$el.releasePointerCapture(this._pointerId)
+        } catch (e) { }
+      }
+      this._pointerId = null
       window.removeEventListener('pointermove', this.onMove)
       window.removeEventListener('pointerup', this.onUp)
+      window.removeEventListener('pointercancel', this.onUp)
     },
     onKey(event) {
       const big = Math.max(this.step, (this.max - this.min) / 10)
@@ -94,3 +113,8 @@ export default {
   }
 }
 </script>
+<style>
+.q-range {
+  touch-action: none;
+}
+</style>

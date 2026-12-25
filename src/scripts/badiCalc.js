@@ -271,7 +271,10 @@ function buildSpecialDaysTable (year, defaultEventStart) {
     }
     // console.log('building for', cacheKey);
 
-    var dayInfos = prepareDateInfos(year);
+    // prepareDateInfos returns the cached year table. Clone before writing
+    // EventTime, otherwise every start-time cache entry shares those objects
+    // and switching back to an earlier time keeps the later times.
+    var dayInfos = cloneDeep(prepareDateInfos(year));
 
     // SetFiltersForSpecialDaysTable();
 

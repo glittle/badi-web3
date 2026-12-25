@@ -120,13 +120,16 @@ export default {
         includeFast: function (v) {
             storage.set('includeFast', v)
         },
-        suggestedStart: function (v) {
-            storage.set('suggestedStart', v)
-            var vue = this;
-            vue.list = [];
-            // TODO: does not redisplay if reusing previous year
-            for (var i = vue.firstYear; i <= vue.lastYear; i++) {
-                vue.loadDates(i);
+        suggestedStart: {
+            flush: 'sync',
+            handler: function (v) {
+                if (this._fromSuggestedStartBus) {
+                    this._fromSuggestedStartBus = false
+                    return
+                }
+                storage.set('suggestedStart', v)
+                this.reloadDates()
+                window._messageBus.$emit('suggestedStartChanged', v)
             }
         },
     },
@@ -145,6 +148,12 @@ export default {
         window._messageBus.$on('locationChanged', function () {
             vue.prepare();
         })
+        // Dates and Today each keep their own Listing. The dropdown lives on
+        // Dates, so Today has to hear the change or its upcoming times stay put.
+        vue._onSuggestedStartChanged = function (v) {
+            vue.applySuggestedStart(v)
+        }
+        window._messageBus.$on('suggestedStartChanged', vue._onSuggestedStartChanged)
 
         if (!badi.di || !badi.di.stamp) {
             vue.$router.push('/');
@@ -155,7 +164,34 @@ export default {
     mounted: function () {
         this.showToday();
     },
+    beforeUnmount: function () {
+        if (this._onSuggestedStartChanged) {
+            window._messageBus.$off('suggestedStartChanged', this._onSuggestedStartChanged)
+        }
+    },
     methods: {
+        applySuggestedStart: function (v) {
+            var next = v == null ? storage.get('suggestedStart', '1930') : v
+            // Dates already reloaded in the watcher. Reloading again on its
+            // own broadcast would rebuild shared rows and collapse the links
+            // Home just opened on the first upcoming date.
+            if (this.suggestedStart === next) {
+                return
+            }
+            this._fromSuggestedStartBus = true
+            this.suggestedStart = next
+            this.reloadDates()
+        },
+        reloadDates: function () {
+            if (this.lastYear < this.firstYear) {
+                this.prepare()
+                return
+            }
+            this.list = []
+            for (var i = this.firstYear; i <= this.lastYear; i++) {
+                this.loadDates(i)
+            }
+        },
         // Name for the switch that shows a day's links, e.g. "Show 7 links for Naw-Rúz".
         linksLabel(day) {
             // The visible name: Feasts and Holy Days show A; the others show NameEn or NameAr.

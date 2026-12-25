@@ -4,6 +4,9 @@
     <p>What's new in each version of <router-link to="/">Wondrous-Badi.Today</router-link>, newest first. The version you are using is marked on its entry.</p>
     <p v-if="newerAvailable" class="updateNote">A newer version is available (<button type="button" class="reload" @click="reload">force a reload now</button>).</p>
     <div class="versions">
+      <h2>Version 2.5.2 (December 2026) <span v-if="isYours('2.5.2')" class="yourVersion">Your version</span></h2>
+      <p>Changing the suggested start time updates the Dates list and the upcoming dates on Today right away. On a phone, the delay slider can be dragged, as well as tapped.</p>
+
       <h2>Version 2.5.1 (December 2026) <span v-if="isYours('2.5.1')" class="yourVersion">Your version</span></h2>
       <p>The date strips on Today, and the Today marker on Dates, update when the day changes even if the app stays open past sunset, midnight, or after sleep. The dots at the top of the Counter Verses page line up.</p>
 
@@ -85,6 +88,7 @@ import { reloadWithNotice } from '../scripts/swHandler'
 import { compareVersions } from '../scripts/versionCompare.js'
 
 const listedVersions = [
+    '2.5.2',
     '2.5.1',
     '2.5.0',
     '2.4.13',
