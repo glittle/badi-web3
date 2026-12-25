@@ -14,6 +14,12 @@ export default {
         tracking = false
         return
       }
+      // A drag that starts on a slider must change the slider, not swipe pages.
+      const target = event.target
+      if (target && target.closest && target.closest('.q-range')) {
+        tracking = false
+        return
+      }
       tracking = true
       startX = event.touches[0].clientX
       startY = event.touches[0].clientY
