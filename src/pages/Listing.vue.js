@@ -172,10 +172,14 @@ export default {
     methods: {
         applySuggestedStart: function (v) {
             var next = v == null ? storage.get('suggestedStart', '1930') : v
-            if (this.suggestedStart !== next) {
-                this._fromSuggestedStartBus = true
-                this.suggestedStart = next
+            // Dates already reloaded in the watcher. Reloading again on its
+            // own broadcast would rebuild shared rows and collapse the links
+            // Home just opened on the first upcoming date.
+            if (this.suggestedStart === next) {
+                return
             }
+            this._fromSuggestedStartBus = true
+            this.suggestedStart = next
             this.reloadDates()
         },
         reloadDates: function () {

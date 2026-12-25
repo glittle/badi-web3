@@ -23,6 +23,9 @@ page.on('console', (msg) => {
   errors.push(text)
 })
 
+// Keep upcoming Feasts on Today even when the real date falls in the Fast.
+await page.clock.install({ time: new Date('2026-12-25T12:00:00') })
+
 function suggestedTimes(selector) {
   return page.evaluate((sel) => {
     return [...document.querySelectorAll(sel)]
@@ -63,6 +66,7 @@ await expectFlexible('#Listing .dayList .SpecialTime', '6:00', 'Dates did not re
 await page.goto(base + '/#/', { waitUntil: 'domcontentloaded' })
 await page.waitForSelector('.Home .dayList')
 await expectFlexible('.Home .dayList .SpecialTime', '6:00', 'Today did not refresh to 6:00 pm')
+assert.ok(await page.locator('.Home .dayList .links').count() > 0, 'Today collapsed the first upcoming date links after the start time changed')
 await page.screenshot({ path: outDir + '/suggested-start-today.png' })
 
 await page.goto(base + '/#/listing', { waitUntil: 'domcontentloaded' })
