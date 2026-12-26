@@ -84,7 +84,7 @@
     <ul>
       <li><strong><a href="https://wondrous-badi.today/badiService">badiService</a></strong> returns the Badíʿ date as JSON, for today or any date, and can add sunset times for a city or coordinates. No key is needed.</li>
       <li><strong><a href="https://wondrous-badi.today/llms.txt">llms.txt</a></strong> is a plain-text guide for AI agents that explains these services, with examples.</li>
-      <li><strong>The Badíʿ Calendar MCP connector</strong> at <code>https://mcp.wondrous-badi.today/mcp</code> is public and needs no login. Its tools are get_today, convert_date, list_holy_days, list_feasts, get_upcoming and get_fast_times.</li>
+      <li><strong>The Badíʿ Calendar MCP connector</strong> at <code>https://mcp.wondrous-badi.today/mcp</code> is public and needs no login. Its tools are get_today, convert_date, get_sun_times, list_holy_days, list_feasts, get_upcoming, get_fast_times, get_year_overview and get_calendar_names.</li>
     </ul>
 
     <h2>Feedback and support</h2>
