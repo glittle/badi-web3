@@ -12,6 +12,15 @@
             </aside>
             <p>This web app is all about the <span itemprop="applicationCategory">Badíʿ (Wondrous) calendar</span>!
                 It is free to use - share it with others!</p>
+            <section class="moreOnSite" aria-labelledby="moreOnSiteHeading">
+                <h2 id="moreOnSiteHeading">More on this site</h2>
+                <ul>
+                    <li><a href="/badiService" target="_blank" rel="noopener">Badíʿ date JSON service</a></li>
+                    <li><a href="/llms.txt" target="_blank" rel="noopener">API &amp; AI docs</a></li>
+                    <li><a href="https://mcp.wondrous-badi.today/" target="_blank" rel="noopener">Badíʿ Calendar MCP connector</a></li>
+                    <li><a href="/images/" target="_blank" rel="noopener">Old Monthly Calendar posters</a></li>
+                </ul>
+            </section>
             <p>Please send suggestions and comments to
                 <span itemprop="author" itemscope itemtype="http://schema.org/Person">
                     <span itemprop="name"><a href="mailto:glen.little@gmail.com">Glen Little</a></span>.</span>

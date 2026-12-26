@@ -157,6 +157,9 @@ html[data-mode="dark"] .About img[src*="patreon"] {
 html[data-mode="dark"] .About .ShareThis a {
   color: var(--text);
 }
+html[data-mode="dark"] .About .moreOnSite a {
+  color: var(--brand);
+}
 html[data-mode="dark"] .toolbar-title h2.alert,
 html[data-mode="dark"] .toolbar-title h2.alert a {
   color: #ffcdcd;
