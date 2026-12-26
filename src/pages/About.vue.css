@@ -56,6 +56,38 @@
 .About .aboutDocs a {
   margin-right: 1rem;
 }
+.About .moreOnSite {
+  margin: 4px 0 10px;
+}
+.About .moreOnSite h2 {
+  margin: 8px 0 4px;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+.About .moreOnSite ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.About .moreOnSite li {
+  margin: 0.15rem 0;
+  line-height: 1.45;
+}
+.About .moreOnSite a {
+  color: var(--brand);
+}
+@media (max-width: 600px) {
+  .About .ShareThis {
+    float: none;
+    max-width: none;
+    margin: 8px auto 12px;
+  }
+  .About .moreOnSite {
+    clear: both;
+  }
+}
 .About .reload {
   text-decoration: underline;
   cursor: pointer;
