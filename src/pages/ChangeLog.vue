@@ -4,6 +4,9 @@
     <p>What's new in each version of <router-link to="/">Wondrous-Badi.Today</router-link>, newest first. The version you are using is marked on its entry.</p>
     <p v-if="newerAvailable" class="updateNote">A newer version is available (<button type="button" class="reload" @click="reload">force a reload now</button>).</p>
     <div class="versions">
+      <h2>Version 2.5.4 (December 2026) <span v-if="isYours('2.5.4')" class="yourVersion">Your version</span></h2>
+      <p>The Guide and the API and AI docs list the expanded Badíʿ Calendar MCP connector.</p>
+
       <h2>Version 2.5.3 (December 2026) <span v-if="isYours('2.5.3')" class="yourVersion">Your version</span></h2>
       <p>The About page links to the date JSON service, API and AI docs, the MCP connector, and the old monthly calendar posters.</p>
 
@@ -91,6 +94,7 @@ import { reloadWithNotice } from '../scripts/swHandler'
 import { compareVersions } from '../scripts/versionCompare.js'
 
 const listedVersions = [
+    '2.5.4',
     '2.5.3',
     '2.5.2',
     '2.5.1',
